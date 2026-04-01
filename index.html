@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard: IAG en Educación Superior</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1e40af', // blue-800
+                        secondary: '#3b82f6', // blue-500
+                        dark: '#0f172a', // slate-900
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .section-enter {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-dark text-white flex flex-col hidden md:flex transition-all duration-300 relative z-20 shadow-xl">
+        <div class="p-6 border-b border-slate-700">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <i data-lucide="bot" class="text-secondary"></i>
+                <span>IAG EduDash</span>
+            </h1>
+            <p class="text-xs text-slate-400 mt-2">Análisis de Impacto en Educación Superior</p>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li>
+                    <button onclick="showSection('resumen')" class="nav-btn w-full flex items-center gap-3 px-6 py-3 text-left hover:bg-slate-800 transition-colors bg-slate-800 border-l-4 border-secondary text-white" data-target="resumen">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        Resumen General
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('etica')" class="nav-btn w-full flex items-center gap-3 px-6 py-3 text-left hover:bg-slate-800 transition-colors text-slate-300 border-l-4 border-transparent" data-target="etica">
+                        <i data-lucide="scale" class="w-5 h-5"></i>
+                        Ética e Integridad
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('evaluacion')" class="nav-btn w-full flex items-center gap-3 px-6 py-3 text-left hover:bg-slate-800 transition-colors text-slate-300 border-l-4 border-transparent" data-target="evaluacion">
+                        <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                        Evaluación
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('roles')" class="nav-btn w-full flex items-center gap-3 px-6 py-3 text-left hover:bg-slate-800 transition-colors text-slate-300 border-l-4 border-transparent" data-target="roles">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        Roles Educativos
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('desafios')" class="nav-btn w-full flex items-center gap-3 px-6 py-3 text-left hover:bg-slate-800 transition-colors text-slate-300 border-l-4 border-transparent" data-target="desafios">
+                        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                        Desafíos Futuros
+                    </button>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="p-4 border-t border-slate-700 text-xs text-slate-400 text-center">
+            Basado en el doc:<br> <span class="italic text-slate-300">Gallent-Torres et al. (2023)</span>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white shadow-sm px-6 py-4 flex items-center justify-between z-10">
+            <div class="flex items-center gap-3">
+                <button class="md:hidden text-slate-600 hover:text-slate-900">
+                    <i data-lucide="menu"></i>
+                </button>
+                <h2 id="current-section-title" class="text-xl font-semibold text-slate-800">Resumen General</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full border border-blue-200">
+                    RELIEVE 2023
+                </span>
+                <button class="text-slate-400 hover:text-primary transition-colors">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-1 overflow-y-auto p-6 bg-slate-50 relative">
+            
+            <!-- SECTION: Resumen -->
+            <div id="resumen" class="content-section section-enter block">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <!-- Stat Card 1 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-5 flex items-center gap-4">
+                        <div class="bg-blue-100 p-3 rounded-lg text-primary">
+                            <i data-lucide="zap" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-medium">Revolución</p>
+                            <h3 class="text-xl font-bold text-slate-800">Cambio de Paradigma</h3>
+                        </div>
+                    </div>
+                    <!-- Stat Card 2 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-5 flex items-center gap-4">
+                        <div class="bg-red-100 p-3 rounded-lg text-red-600">
+                            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-medium">Foco Principal</p>
+                            <h3 class="text-xl font-bold text-slate-800">Integridad Académica</h3>
+                        </div>
+                    </div>
+                    <!-- Stat Card 3 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-5 flex items-center gap-4">
+                        <div class="bg-green-100 p-3 rounded-lg text-green-600">
+                            <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-medium">Acción Requerida</p>
+                            <h3 class="text-xl font-bold text-slate-800">Alfabetización en IA</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+                        <h3 class="text-lg font-semibold mb-4 border-b pb-2 flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-5 h-5 text-secondary"></i> Contexto del Documento
+                        </h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            La Inteligencia Artificial Generativa (IAG), con herramientas como ChatGPT, ha irrumpido drásticamente en la educación superior. Este documento analiza cómo esta tecnología abre un intenso debate.
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Por un lado, ofrece un enorme potencial para personalizar el aprendizaje y optimizar tareas. Por otro, plantea serios desafíos éticos relacionados con el plagio, la autoría y la necesidad de repensar cómo se evalúa el conocimiento de los estudiantes universitarios.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+                        <h3 class="text-lg font-semibold mb-4 border-b pb-2">Preocupaciones vs Oportunidades</h3>
+                        <div class="relative h-64">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Ética -->
+            <div id="etica" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-8 max-w-4xl mx-auto">
+                    <div class="text-center mb-8">
+                        <div class="bg-amber-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-600">
+                            <i data-lucide="scale" class="w-8 h-8"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">Ética e Integridad Académica</h2>
+                        <p class="text-slate-500 mt-2">El núcleo del debate: cómo mantener la honestidad intelectual.</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="border-l-4 border-amber-500 pl-4">
+                            <h4 class="font-semibold text-lg text-slate-800">El Riesgo de Plagio Moderno</h4>
+                            <p class="text-slate-600 text-sm mt-1">La capacidad de la IAG para generar textos estructurados, ensayos y código dificulta la distinción entre el trabajo original del estudiante y el contenido generado por máquinas. Esto pone en jaque los sistemas tradicionales de detección de plagio (ej. Turnitin).</p>
+                        </div>
+                        
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <h4 class="font-semibold text-lg text-slate-800">Sesgos y Alucinaciones</h4>
+                            <p class="text-slate-600 text-sm mt-1">Los modelos de lenguaje pueden perpetuar sesgos inherentes en sus datos de entrenamiento o generar información falsa con apariencia de veracidad ("alucinaciones"). El uso acrítico atenta contra el rigor académico.</p>
+                        </div>
+
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h4 class="font-semibold text-lg text-slate-800">Transparencia y Cita</h4>
+                            <p class="text-slate-600 text-sm mt-1">Se debate la necesidad de establecer normas claras sobre cómo declarar el uso de herramientas de IAG en trabajos académicos. No se trata de prohibir, sino de regular y transparentar su uso como una herramienta de apoyo, no como un autor.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Evaluación -->
+            <div id="evaluacion" class="content-section hidden">
+                <h2 class="text-2xl font-bold mb-6 text-slate-800">Repensando la Evaluación</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-3 flex items-center gap-2">
+                                <i data-lucide="x-circle" class="text-red-500"></i> Lo que queda obsoleto
+                            </h3>
+                            <p class="text-sm text-slate-600">
+                                Los ensayos tradicionales para llevar a casa, los resúmenes de lecturas y las preguntas de opción múltiple basadas puramente en memoria son ahora altamente vulnerables. La IAG puede resolver estas tareas en segundos con alta precisión.
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-3 flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="text-green-500"></i> Nuevos Enfoques Evaluativos
+                            </h3>
+                            <ul class="space-y-3 text-sm text-slate-600">
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="arrow-right" class="w-4 h-4 mt-0.5 text-secondary"></i>
+                                    <span><strong>Evaluación del Proceso:</strong> Calificar los borradores, el razonamiento y la evolución de la idea, no solo el producto final.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="arrow-right" class="w-4 h-4 mt-0.5 text-secondary"></i>
+                                    <span><strong>Evaluación Oral e Interactiva:</strong> Debates, defensas orales y presentaciones en el aula.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="arrow-right" class="w-4 h-4 mt-0.5 text-secondary"></i>
+                                    <span><strong>Integración de la IA (Flipped):</strong> Pedir a la IA que genere un ensayo y evaluar al estudiante por su capacidad para criticar, corregir y mejorar dicho ensayo.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Chart Column -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 flex flex-col justify-center">
+                        <h3 class="text-center font-semibold text-sm mb-4">Vulnerabilidad por Tipo de Tarea</h3>
+                        <div class="relative h-64 w-full">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Roles -->
+            <div id="roles" class="content-section hidden">
+                <h2 class="text-2xl font-bold mb-6 text-slate-800">Evolución de Roles Educativos</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Docente -->
+                    <div class="bg-white rounded-xl shadow-md border-t-4 border-indigo-500 overflow-hidden relative">
+                        <div class="p-8">
+                            <div class="absolute top-4 right-4 text-indigo-100">
+                                <i data-lucide="graduation-cap" class="w-24 h-24 opacity-50"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-indigo-900 mb-2 relative z-10">El Nuevo Rol del Docente</h3>
+                            <p class="text-sm font-medium text-indigo-600 mb-6 relative z-10">De transmisor a facilitador crítico</p>
+                            
+                            <ul class="space-y-4 relative z-10">
+                                <li class="flex gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check" class="w-5 h-5 text-indigo-500 shrink-0"></i>
+                                    Diseñador de experiencias de aprendizaje complejas que no pueden ser resueltas con un simple "prompt".
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check" class="w-5 h-5 text-indigo-500 shrink-0"></i>
+                                    Guía en la validación de la información y fomento del pensamiento crítico.
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check" class="w-5 h-5 text-indigo-500 shrink-0"></i>
+                                    Debe mantener una actualización tecnológica constante para comprender las herramientas de los estudiantes.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Estudiante -->
+                    <div class="bg-white rounded-xl shadow-md border-t-4 border-emerald-500 overflow-hidden relative">
+                        <div class="p-8">
+                            <div class="absolute top-4 right-4 text-emerald-100">
+                                <i data-lucide="user" class="w-24 h-24 opacity-50"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-emerald-900 mb-2 relative z-10">El Nuevo Rol del Estudiante</h3>
+                            <p class="text-sm font-medium text-emerald-600 mb-6 relative z-10">De receptor a curador y evaluador</p>
+                            
+                            <ul class="space-y-4 relative z-10">
+                                <li class="flex gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                                    Desarrollo de habilidades de "Prompt Engineering" (ingeniería de instrucciones) para interactuar con la IAG.
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                                    Responsabilidad ética sobre el resultado final de su trabajo (curaduría de datos).
+                                </li>
+                                <li class="flex gap-3 text-sm text-slate-700">
+                                    <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                                    Mayor autonomía en el aprendizaje personalizado, utilizando la IAG como un tutor 24/7.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Desafíos -->
+            <div id="desafios" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-8">
+                    <h2 class="text-2xl font-bold mb-2 text-slate-800">Desafíos Futuros y Recomendaciones</h2>
+                    <p class="text-slate-500 mb-8">Hacia dónde deben apuntar las instituciones de educación superior.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Card -->
+                        <div class="bg-slate-50 p-5 rounded-lg border border-slate-200 hover:shadow-md transition-shadow">
+                            <div class="text-purple-600 mb-3"><i data-lucide="book-open" class="w-8 h-8"></i></div>
+                            <h4 class="font-bold text-slate-800 mb-2">Alfabetización en IA</h4>
+                            <p class="text-xs text-slate-600">Integrar la comprensión de la IA (cómo funciona, sus límites y sesgos) en los planes de estudio transversales de todas las carreras.</p>
+                        </div>
+                        
+                        <!-- Card -->
+                        <div class="bg-slate-50 p-5 rounded-lg border border-slate-200 hover:shadow-md transition-shadow">
+                            <div class="text-orange-600 mb-3"><i data-lucide="gavel" class="w-8 h-8"></i></div>
+                            <h4 class="font-bold text-slate-800 mb-2">Políticas Institucionales</h4>
+                            <p class="text-xs text-slate-600">Crear directrices claras a nivel universitario que regulen el uso de la IAG, en lugar de intentar prohibiciones tecnológicamente inviables.</p>
+                        </div>
+
+                        <!-- Card -->
+                        <div class="bg-slate-50 p-5 rounded-lg border border-slate-200 hover:shadow-md transition-shadow">
+                            <div class="text-pink-600 mb-3"><i data-lucide="wifi-off" class="w-8 h-8"></i></div>
+                            <h4 class="font-bold text-slate-800 mb-2">Brecha Digital</h4>
+                            <p class="text-xs text-slate-600">Evitar que el acceso a herramientas de IA premium (de pago) genere nuevas desigualdades entre estudiantes de diferentes estratos socioeconómicos.</p>
+                        </div>
+
+                        <!-- Card -->
+                        <div class="bg-slate-50 p-5 rounded-lg border border-slate-200 hover:shadow-md transition-shadow">
+                            <div class="text-cyan-600 mb-3"><i data-lucide="brain-circuit" class="w-8 h-8"></i></div>
+                            <h4 class="font-bold text-slate-800 mb-2">Pensamiento Crítico</h4>
+                            <p class="text-xs text-slate-600">Proteger y fomentar la capacidad cognitiva profunda de los estudiantes frente a la dependencia de soluciones automatizadas rápidas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // Inicializar Iconos Lucide
+        lucide.createIcons();
+
+        // Lógica de Navegación del Dashboard
+        const sections = {
+            'resumen': 'Resumen General',
+            'etica': 'Ética e Integridad Académica',
+            'evaluacion': 'Evaluación',
+            'roles': 'Roles Educativos',
+            'desafios': 'Desafíos Futuros'
+        };
+
+        function showSection(sectionId) {
+            // Actualizar Título
+            document.getElementById('current-section-title').textContent = sections[sectionId];
+
+            // Ocultar todas las secciones
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('section-enter');
+            });
+
+            // Mostrar sección activa con animación
+            const target = document.getElementById(sectionId);
+            target.classList.remove('hidden');
+            // Forzar reflow para reiniciar animación
+            void target.offsetWidth;
+            target.classList.add('section-enter');
+
+            // Actualizar estilos de los botones del menú
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.dataset.target === sectionId) {
+                    btn.classList.remove('text-slate-300', 'border-transparent');
+                    btn.classList.add('bg-slate-800', 'border-secondary', 'text-white');
+                } else {
+                    btn.classList.add('text-slate-300', 'border-transparent');
+                    btn.classList.remove('bg-slate-800', 'border-secondary', 'text-white');
+                }
+            });
+        }
+
+        // Gráficos con Chart.js (Datos simulados basados en el contexto del artículo)
+        
+        // 1. Radar Chart (Oportunidades vs Preocupaciones)
+        const ctxRadar = document.getElementById('radarChart').getContext('2d');
+        new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: ['Productividad', 'Personalización', 'Plagio', 'Sesgos', 'Pérdida Crítica', 'Innovación Docente'],
+                datasets: [{
+                    label: 'Percepción Académica',
+                    data: [85, 75, 90, 65, 80, 70],
+                    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { display: false }
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 2. Bar Chart (Vulnerabilidad de Tareas)
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['Ensayo en casa', 'Resumen', 'Test Múltiple', 'Debate Oral', 'Proyecto Práctico'],
+                datasets: [{
+                    label: 'Riesgo de suplantación por IAG (%)',
+                    data: [95, 90, 60, 10, 25],
+                    backgroundColor: [
+                        'rgba(239, 68, 68, 0.7)',  // Red - Alto riesgo
+                        'rgba(239, 68, 68, 0.7)',
+                        'rgba(245, 158, 11, 0.7)', // Yellow - Medio
+                        'rgba(16, 185, 129, 0.7)', // Green - Bajo
+                        'rgba(16, 185, 129, 0.7)'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+    </script>
+</body>
+</html>
